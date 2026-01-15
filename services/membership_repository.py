@@ -14,7 +14,16 @@ class MembershipRepository:
         self._memberships: list[Membership] = []
 
     def add(self, membership: Membership) -> None:
-        """Add a membership."""
+        """Add or update a membership."""
+        # Remove existing membership for same user and organization
+        self._memberships = [
+            m
+            for m in self._memberships
+            if not (
+                m.user.id == membership.user.id
+                and m.organization.id == membership.organization.id
+            )
+        ]
         self._memberships.append(membership)
 
     def find(self, user: User, organization: Organization) -> Optional[Membership]:
