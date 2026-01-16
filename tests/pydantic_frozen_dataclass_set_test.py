@@ -4,6 +4,9 @@ Test cases for Pydantic validation of frozen dataclasses with Set fields.
 These tests document edge cases in validating frozen dataclasses that contain
 Set fields with custom dataclass elements, a common pattern in domain modeling
 for authorization systems.
+
+This addresses a gap in test coverage for a real-world pattern used in
+multi-tenant SaaS applications where roles contain sets of permissions.
 """
 
 from dataclasses import dataclass
@@ -107,8 +110,8 @@ def test_pydantic_validates_nested_frozen_dataclasses_in_set():
     assert any(p.action == "write" for p in role.permissions)
 
 
-def test_pydantic_preserves_set_immutability_after_validation():
-    """Pydantic should preserve Set immutability in frozen dataclasses after validation."""
+def test_pydantic_frozen_dataclass_cannot_be_mutated():
+    """Pydantic frozen dataclasses should raise errors on mutation attempts."""
     @pydantic_dataclass(config={"frozen": True})
     class PydanticRole:
         name: str
@@ -122,8 +125,3 @@ def test_pydantic_preserves_set_immutability_after_validation():
     # The dataclass is frozen, so we cannot mutate it
     with pytest.raises(Exception):  # Should raise FrozenInstanceError or similar
         role.name = "changed"
-
-    # The Set itself should be immutable (frozenset behavior)
-    # Note: Python sets are mutable, but in a frozen dataclass context,
-    # the field reference cannot be changed, though the set contents could be
-    # This test documents the actual behavior
